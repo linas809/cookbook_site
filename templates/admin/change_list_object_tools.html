@@ -1,0 +1,22 @@
+{% load i18n admin_urls %}
+
+{% block object-tools-items %}
+  {% if has_add_permission %}
+  <li>
+    {% url cl.opts|admin_urlname:'add' as add_url %}
+    <a href="{% add_preserved_filters add_url is_popup to_field %}" class="addlink">
+      {% if cl.opts.app_label == "recipes" and cl.opts.model_name == "category" %}
+        Добавить категорию
+      {% elif cl.opts.app_label == "recipes" and cl.opts.model_name == "commentreaction" %}
+        Добавить реакцию
+      {% elif cl.opts.app_label == "auth" and cl.opts.model_name == "group" %}
+        Добавить группу
+      {% elif cl.opts.app_label == "auth" and cl.opts.model_name == "user" %}
+        Добавить пользователя
+      {% else %}
+        {% blocktranslate with cl.opts.verbose_name as name %}Add {{ name }}{% endblocktranslate %}
+      {% endif %}
+    </a>
+  </li>
+  {% endif %}
+{% endblock %}

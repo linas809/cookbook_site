@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Категории | Кулинарная книга</title>
+    <style>
+        :root {
+            --ink: #2f241d;
+            --muted: #725f53;
+            --cream: #fff8ed;
+            --paper: #fffdf8;
+            --tomato: #cc4d36;
+            --herb: #507b46;
+            --line: rgba(47, 36, 29, 0.12);
+            --shadow: 0 22px 60px rgba(78, 43, 24, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 12% 18%, rgba(242, 184, 75, 0.22), transparent 28%),
+                linear-gradient(135deg, #fff8ed 0%, #f6eadb 48%, #eef3e4 100%);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 64px minmax(0, 1080px);
+            gap: 24px;
+            width: fit-content;
+            max-width: calc(100% - 32px);
+            margin: 0 auto;
+            align-items: start;
+            transition: grid-template-columns 0.28s ease;
+        }
+
+        .layout:has(.sidebar[open]) {
+            grid-template-columns: 240px minmax(0, 1080px);
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 18px;
+            margin-top: 28px;
+            padding: 10px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: rgba(255, 253, 248, 0.84);
+            box-shadow: 0 12px 32px rgba(78, 43, 24, 0.08);
+            backdrop-filter: blur(14px);
+            min-width: 0;
+            overflow: hidden;
+            transition: padding 0.28s ease, box-shadow 0.28s ease;
+        }
+
+        .sidebar[open] {
+            padding: 18px;
+        }
+
+        .sidebar-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0;
+            font-weight: 900;
+            list-style: none;
+            white-space: nowrap;
+            transition: color 0.2s ease, margin-bottom 0.28s ease;
+        }
+
+        .sidebar-toggle::-webkit-details-marker {
+            display: none;
+        }
+
+        .sidebar-toggle::before {
+            content: "☰";
+            color: var(--tomato);
+            font-size: 1.2rem;
+        }
+
+        .sidebar[open] .sidebar-toggle {
+            justify-content: flex-start;
+            margin-bottom: 14px;
+            color: var(--muted);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+        }
+
+        .sidebar[open] .sidebar-toggle::before {
+            content: "×";
+            margin-right: 8px;
+        }
+
+        .site-nav {
+            display: grid;
+            gap: 8px;
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: opacity 0.22s ease 0.08s, transform 0.22s ease 0.08s;
+        }
+
+        .sidebar[open] .site-nav {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .site-nav a,
+        .site-nav button,
+        .nav-user {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            min-height: 42px;
+            padding: 10px 12px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font: inherit;
+            font-weight: 800;
+            text-align: left;
+        }
+
+        .site-nav form {
+            margin: 0;
+        }
+
+        .nav-user {
+            cursor: default;
+        }
+
+        .site-nav a.active,
+        .site-nav a:hover,
+        .site-nav button:hover {
+            color: #fffdf8;
+            background: var(--tomato);
+        }
+
+        .page {
+            padding: 28px 0 56px;
+        }
+
+        .hero {
+            padding: 34px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: rgba(255, 253, 248, 0.82);
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2.4rem, 6vw, 4.6rem);
+            line-height: 1;
+        }
+
+        .lead {
+            max-width: 720px;
+            margin: 16px 0 0;
+            color: var(--muted);
+            font-size: 1.12rem;
+            line-height: 1.7;
+        }
+
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+            margin-top: 24px;
+        }
+
+        .category-card {
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--paper);
+            box-shadow: 0 14px 38px rgba(78, 43, 24, 0.08);
+        }
+
+        .category-card h2 {
+            margin: 0 0 8px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.8rem;
+        }
+
+        .category-card p,
+        .recipe-links a {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .recipe-links {
+            display: grid;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .category-action {
+            display: inline-flex;
+            margin-top: 18px;
+            padding: 10px 13px;
+            border-radius: 8px;
+            color: #fffdf8;
+            background: var(--tomato);
+            font-weight: 800;
+        }
+
+        @media (max-width: 760px) {
+            .layout {
+                display: block;
+                width: min(100% - 20px, 1080px);
+            }
+
+            .sidebar {
+                position: static;
+                margin-top: 16px;
+                padding: 12px;
+            }
+
+            .sidebar[open] {
+                padding: 12px;
+            }
+
+            .site-nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                overflow: visible;
+                padding-bottom: 0;
+            }
+
+            .site-nav a,
+            .site-nav button,
+            .nav-user {
+                flex: 1 1 118px;
+                justify-content: center;
+                width: auto;
+                min-height: 34px;
+                padding: 7px 9px;
+                font-size: 0.88rem;
+                text-align: center;
+            }
+
+            .site-nav form {
+                flex: 1 1 118px;
+            }
+
+            .page {
+                padding-top: 16px;
+            }
+
+            .hero,
+            .category-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <details class="sidebar" aria-label="Навигация по сайту">
+            <summary class="sidebar-toggle">Разделы сайта</summary>
+            <nav class="site-nav">
+                <a href="{% url 'recipes:home' %}">Главная</a>
+                <a href="{% url 'recipes:home' %}#recipes-section">Рецепты</a>
+                <a class="active" href="{% url 'recipes:categories' %}">Категории</a>
+                <a href="{% url 'recipes:about' %}">О сайте</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'recipes:profile' %}">Профиль</a>
+                    <a href="{% url 'recipes:submit_recipe' %}">Добавить рецепт</a>
+                    {% if user.is_superuser %}
+                        <a href="/admin/">Админка</a>
+                    {% endif %}
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit">Выйти</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}">Войти</a>
+                    <a href="{% url 'recipes:register' %}">Регистрация</a>
+                {% endif %}
+            </nav>
+        </details>
+
+        <main class="page">
+            <header class="hero">
+                <h1>Категории</h1>
+                <p class="lead">Все разделы кулинарной книги в одном месте. Сейчас в каталоге {{ recipes_count }} рецептов.</p>
+            </header>
+
+            <section class="categories" aria-label="Категории рецептов">
+                {% for item in category_cards %}
+                    <article class="category-card">
+                        <h2>{{ item.category.name }}</h2>
+                        <p>{{ item.count }} рецептов в разделе</p>
+                        <div class="recipe-links">
+                            {% for recipe in item.recipes %}
+                                <a href="{% url 'recipes:recipe_detail' recipe.slug %}">{{ recipe.title }}</a>
+                            {% empty %}
+                                <p>В этой категории пока нет рецептов.</p>
+                            {% endfor %}
+                        </div>
+                        <a class="category-action" href="{% url 'recipes:home' %}?category={{ item.category.slug }}#recipes-section">Открыть раздел</a>
+                    </article>
+                {% empty %}
+                    <article class="category-card">
+                        <h2>Категорий пока нет</h2>
+                        <p>Добавьте категории и рецепты через админку Django.</p>
+                        <a class="category-action" href="/admin/">Перейти в админку</a>
+                    </article>
+                {% endfor %}
+            </section>
+        </main>
+    </div>
+</body>
+</html>

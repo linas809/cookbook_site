@@ -1,0 +1,46 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}Все рецепты{% endblock %}
+
+{% block content %}
+<div class="filter-buttons">
+    <a href="?category=all" class="filter-btn {% if current_category == 'all' %}active{% endif %}">Все</a>
+    {% for cat_code, cat_name in categories %}
+        <a href="?category={{ cat_code }}" class="filter-btn {% if current_category == cat_code %}active{% endif %}">
+            {{ cat_name }}
+        </a>
+    {% endfor %}
+</div>
+
+<div class="recipes-grid">
+    {% for recipe in recipes %}
+        <div class="recipe-card">
+            {% if recipe.image %}
+                <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+            {% else %}
+                <img src="https://via.placeholder.com/300x200?text={{ recipe.title }}" alt="{{ recipe.title }}">
+            {% endif %}
+            <div class="recipe-card-content">
+                <h3>{{ recipe.title }}</h3>
+                <p>{{ recipe.description|truncatewords:20 }}</p>
+                <p style="margin-top: 1rem; color: #e67e22;">
+                    ⏱️ {{ recipe.cooking_time }} мин • 
+                    🍽️ {{ recipe.get_difficulty_display }} • 
+                    👁️ {{ recipe.views_count }}
+                </p>
+                <a href="{% url 'recipes:recipe_detail' recipe.id %}" style="
+                    display: inline-block;
+                    margin-top: 1rem;
+                    padding: 0.5rem 1rem;
+                    background: #e67e22;
+                    color: white;
+                    text-decoration: none;
+                    border-radius: 8px;
+                ">Смотреть рецепт →</a>
+            </div>
+        </div>
+    {% empty %}
+        <p>Рецептов не найдено 😢</p>
+    {% endfor %}
+</div>
+{% endblock %}

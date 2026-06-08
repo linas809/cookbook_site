@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ recipe.title }} | Кулинарная книга</title>
+    <style>
+        :root {
+            --ink: #2f241d;
+            --muted: #725f53;
+            --cream: #fff8ed;
+            --paper: #fffdf8;
+            --tomato: #cc4d36;
+            --herb: #507b46;
+            --honey: #f2b84b;
+            --line: rgba(47, 36, 29, 0.12);
+            --shadow: 0 22px 60px rgba(78, 43, 24, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 84% 12%, rgba(80, 123, 70, 0.16), transparent 28%),
+                linear-gradient(135deg, #fff8ed 0%, #f6eadb 52%, #eef3e4 100%);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .page {
+            width: min(1080px, calc(100% - 32px));
+            margin: 0;
+            padding: 28px 0 56px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 64px minmax(0, 1080px);
+            gap: 24px;
+            width: fit-content;
+            max-width: calc(100% - 32px);
+            margin: 0 auto;
+            align-items: start;
+            transition: grid-template-columns 0.28s ease;
+        }
+
+        .layout:has(.sidebar[open]) {
+            grid-template-columns: 240px minmax(0, 1080px);
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 18px;
+            margin-top: 28px;
+            padding: 10px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: rgba(255, 253, 248, 0.84);
+            box-shadow: 0 12px 32px rgba(78, 43, 24, 0.08);
+            backdrop-filter: blur(14px);
+            min-width: 0;
+            overflow: hidden;
+            transition: padding 0.28s ease, box-shadow 0.28s ease;
+        }
+
+        .sidebar[open] {
+            padding: 18px;
+        }
+
+        .sidebar-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: var(--ink);
+            font-size: 0;
+            font-weight: 900;
+            cursor: pointer;
+            list-style: none;
+            user-select: none;
+            white-space: nowrap;
+            transition: color 0.2s ease, margin-bottom 0.28s ease;
+        }
+
+        .sidebar-toggle::-webkit-details-marker {
+            display: none;
+        }
+
+        .sidebar-toggle::before {
+            content: "☰";
+            color: var(--tomato);
+            font-size: 1.2rem;
+        }
+
+        .sidebar[open] .sidebar-toggle {
+            justify-content: flex-start;
+            margin-bottom: 14px;
+            color: var(--muted);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+        }
+
+        .sidebar[open] .sidebar-toggle::before {
+            content: "×";
+            margin-right: 8px;
+        }
+
+        .site-nav {
+            display: grid;
+            gap: 8px;
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: opacity 0.22s ease 0.08s, transform 0.22s ease 0.08s;
+        }
+
+        .sidebar[open] .site-nav {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .site-nav a,
+        .site-nav button,
+        .nav-user {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            min-height: 42px;
+            padding: 10px 12px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font: inherit;
+            font-weight: 800;
+            text-align: left;
+        }
+
+        .site-nav form {
+            margin: 0;
+        }
+
+        .nav-user {
+            cursor: default;
+        }
+
+        .site-nav a.active,
+        .site-nav a:hover,
+        .site-nav button:hover {
+            color: #fffdf8;
+            background: var(--tomato);
+        }
+
+        .back {
+            display: inline-flex;
+            margin-bottom: 24px;
+            color: var(--tomato);
+            font-weight: 800;
+        }
+
+        .hero {
+            padding: 34px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: rgba(255, 253, 248, 0.82);
+            box-shadow: var(--shadow);
+        }
+
+        .category {
+            display: inline-flex;
+            margin-bottom: 16px;
+            padding: 8px 11px;
+            border-radius: 999px;
+            color: var(--herb);
+            background: rgba(80, 123, 70, 0.11);
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.82rem;
+        }
+
+        h1 {
+            max-width: 840px;
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2.4rem, 6vw, 5rem);
+            line-height: 0.98;
+            letter-spacing: 0;
+        }
+
+        .description {
+            max-width: 760px;
+            margin: 18px 0 0;
+            color: var(--muted);
+            font-size: 1.15rem;
+            line-height: 1.7;
+        }
+
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .meta span {
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--cream);
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .favorite-form {
+            margin-top: 22px;
+        }
+
+        .favorite-button,
+        .login-favorite {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 11px 16px;
+            border: 1px solid var(--tomato);
+            border-radius: 8px;
+            background: var(--tomato);
+            color: #fffdf8;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 900;
+        }
+
+        .favorite-button.is-active {
+            background: var(--herb);
+            border-color: var(--herb);
+        }
+
+        .messages {
+            display: grid;
+            gap: 8px;
+            margin: 18px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .messages li {
+            padding: 10px 12px;
+            border: 1px solid rgba(80, 123, 70, 0.28);
+            border-radius: 8px;
+            color: var(--herb);
+            background: rgba(80, 123, 70, 0.08);
+            font-weight: 800;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: minmax(240px, 0.85fr) minmax(0, 1.4fr);
+            gap: 24px;
+            margin-top: 28px;
+        }
+
+        .panel {
+            padding: 26px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--paper);
+            box-shadow: 0 14px 38px rgba(78, 43, 24, 0.08);
+        }
+
+        .ingredients-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+            min-width: 0;
+            flex-wrap: wrap;
+        }
+
+        .ingredients-head h2 {
+            margin-bottom: 0;
+        }
+
+        .serving-calculator {
+            display: grid;
+            gap: 8px;
+            width: min(100%, 168px);
+            min-width: 0;
+            flex: 0 1 168px;
+        }
+
+        .serving-label {
+            color: var(--muted);
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .serving-controls {
+            display: grid;
+            grid-template-columns: 38px minmax(54px, 1fr) 38px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--cream);
+        }
+
+        .serving-controls button,
+        .serving-controls input {
+            min-height: 38px;
+            border: 0;
+            color: var(--ink);
+            background: transparent;
+            font: inherit;
+            font-weight: 900;
+        }
+
+        .serving-controls button {
+            cursor: pointer;
+        }
+
+        .serving-controls button:hover {
+            color: #fffdf8;
+            background: var(--tomato);
+        }
+
+        .serving-controls input {
+            width: 100%;
+            border-right: 1px solid var(--line);
+            border-left: 1px solid var(--line);
+            text-align: center;
+            -moz-appearance: textfield;
+        }
+
+        .serving-controls input::-webkit-outer-spin-button,
+        .serving-controls input::-webkit-inner-spin-button {
+            margin: 0;
+            -webkit-appearance: none;
+        }
+
+        .serving-reset {
+            justify-self: start;
+            padding: 0;
+            border: 0;
+            color: var(--tomato);
+            background: transparent;
+            cursor: pointer;
+            font: inherit;
+            font-size: 0.88rem;
+            font-weight: 800;
+        }
+
+        h2 {
+            margin: 0 0 18px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 2rem;
+            line-height: 1;
+        }
+
+        ul,
+        ol {
+            margin: 0;
+            padding-left: 22px;
+        }
+
+        li {
+            margin: 12px 0;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        ol li::marker {
+            color: var(--tomato);
+            font-weight: 800;
+        }
+
+        .comments-panel {
+            margin-top: 28px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .comments-head {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .comments-count {
+            color: var(--muted);
+            font-weight: 800;
+        }
+
+        .comment-form {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .comment-form label {
+            color: var(--ink);
+            font-weight: 900;
+        }
+
+        .comment-form textarea {
+            width: 100%;
+            min-height: 112px;
+            resize: vertical;
+            padding: 13px 14px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            color: var(--ink);
+            background: var(--cream);
+            font: inherit;
+            line-height: 1.5;
+        }
+
+        .comment-form textarea:focus {
+            border-color: rgba(204, 77, 54, 0.48);
+            box-shadow: 0 0 0 3px rgba(204, 77, 54, 0.12);
+            outline: 0;
+        }
+
+        .comment-submit {
+            justify-self: start;
+            min-height: 44px;
+            padding: 11px 16px;
+            border: 1px solid var(--tomato);
+            border-radius: 8px;
+            color: #fffdf8;
+            background: var(--tomato);
+            cursor: pointer;
+            font: inherit;
+            font-weight: 900;
+        }
+
+        .comments-list {
+            display: grid;
+            gap: 12px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .comment-card {
+            margin: 0;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: rgba(255, 248, 237, 0.7);
+        }
+
+        .comment-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .comment-author {
+            color: var(--ink);
+            font-weight: 900;
+        }
+
+        .comment-date {
+            color: var(--muted);
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .comment-text {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.65;
+            white-space: pre-wrap;
+        }
+
+        .comment-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .reaction-form {
+            margin: 0;
+        }
+
+        .reaction-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 36px;
+            min-width: 54px;
+            padding: 8px 11px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            color: var(--muted);
+            background: var(--paper);
+            cursor: pointer;
+            font: inherit;
+            font-weight: 900;
+        }
+
+        .reaction-icon {
+            color: var(--tomato);
+            font-size: 1.02rem;
+            line-height: 1;
+        }
+
+        .reaction-button.is-dislike .reaction-icon {
+            color: var(--herb);
+        }
+
+        .reaction-button:hover,
+        .reaction-button.is-active {
+            border-color: rgba(204, 77, 54, 0.34);
+            color: #fffdf8;
+            background: var(--tomato);
+        }
+
+        .reaction-button:hover .reaction-icon,
+        .reaction-button.is-active .reaction-icon {
+            color: #fffdf8;
+        }
+
+        .reaction-button.is-dislike.is-active {
+            border-color: rgba(80, 123, 70, 0.34);
+            background: var(--herb);
+        }
+
+        .delete-comment-form {
+            margin: 0 0 0 auto;
+        }
+
+        .delete-comment-button {
+            min-height: 36px;
+            padding: 8px 12px;
+            border: 1px solid rgba(114, 95, 83, 0.24);
+            border-radius: 999px;
+            color: var(--muted);
+            background: rgba(255, 253, 248, 0.82);
+            cursor: pointer;
+            font: inherit;
+            font-weight: 900;
+        }
+
+        .delete-comment-button:hover {
+            color: #fffdf8;
+            background: var(--muted);
+        }
+
+        .delete-confirm {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            display: grid;
+            place-items: center;
+            padding: 18px;
+            background: rgba(47, 36, 29, 0.46);
+            backdrop-filter: blur(8px);
+        }
+
+        .delete-confirm[hidden] {
+            display: none;
+        }
+
+        .delete-confirm-panel {
+            width: min(100%, 420px);
+            padding: 24px;
+            border: 1px solid rgba(47, 36, 29, 0.14);
+            border-radius: 8px;
+            color: var(--ink);
+            background: var(--paper);
+            box-shadow: var(--shadow);
+        }
+
+        .delete-confirm-panel h3 {
+            margin: 0 0 10px;
+            font-size: 1.28rem;
+        }
+
+        .delete-confirm-panel p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .delete-confirm-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .delete-confirm-actions button {
+            min-height: 40px;
+            padding: 9px 14px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 900;
+        }
+
+        .delete-confirm-cancel {
+            color: var(--muted);
+            background: var(--paper);
+        }
+
+        .delete-confirm-submit {
+            border-color: rgba(204, 77, 54, 0.3);
+            color: #fffdf8;
+            background: var(--tomato);
+        }
+
+        body.has-modal {
+            overflow: hidden;
+        }
+
+        .comments-empty {
+            margin: 0;
+            padding: 18px;
+            border: 1px dashed rgba(204, 77, 54, 0.34);
+            border-radius: 8px;
+            color: var(--muted);
+            background: rgba(255, 248, 237, 0.52);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 760px) {
+            .layout {
+                display: block;
+                width: min(100% - 20px, 1080px);
+            }
+
+            .page {
+                width: 100%;
+                padding-top: 16px;
+            }
+
+            .sidebar {
+                position: static;
+                margin-top: 16px;
+                padding: 12px;
+            }
+
+            .sidebar[open] {
+                padding: 12px;
+            }
+
+            .site-nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                overflow: visible;
+                padding-bottom: 0;
+            }
+
+            .site-nav a,
+            .site-nav button,
+            .nav-user {
+                flex: 1 1 118px;
+                justify-content: center;
+                width: auto;
+                min-height: 34px;
+                padding: 7px 9px;
+                font-size: 0.88rem;
+                text-align: center;
+            }
+
+            .site-nav form {
+                flex: 1 1 118px;
+            }
+
+            .hero,
+            .panel {
+                padding: 22px;
+            }
+
+            .ingredients-head {
+                display: grid;
+            }
+
+            .serving-calculator {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .comments-head,
+            .comment-top {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <details class="sidebar" aria-label="Навигация по сайту">
+            <summary class="sidebar-toggle">Разделы сайта</summary>
+            <nav class="site-nav">
+                <a href="{% url 'recipes:home' %}">Главная</a>
+                <a class="active" href="{% url 'recipes:home' %}#recipes-section">Рецепты</a>
+                <a href="{% url 'recipes:categories' %}">Категории</a>
+                <a href="{% url 'recipes:about' %}">О сайте</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'recipes:profile' %}">Профиль</a>
+                    <a href="{% url 'recipes:submit_recipe' %}">Добавить рецепт</a>
+                    {% if user.is_superuser %}
+                        <a href="/admin/">Админка</a>
+                    {% endif %}
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit">Выйти</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}">Войти</a>
+                    <a href="{% url 'recipes:register' %}">Регистрация</a>
+                {% endif %}
+            </nav>
+        </details>
+
+        <main class="page">
+        <a class="back" href="{% url 'recipes:home' %}">← Вернуться к рецептам</a>
+
+        <article>
+            <header class="hero">
+                <span class="category">{{ recipe.category.name }}</span>
+                <h1>{{ recipe.title }}</h1>
+                <p class="description">{{ recipe.description }}</p>
+                <div class="meta">
+                    <span>{{ recipe.cooking_time }} мин</span>
+                    <span>{{ recipe.get_difficulty_display }}</span>
+                    <span>{{ recipe.servings }} порции</span>
+                    <span>{{ recipe.views }} просмотров</span>
+                </div>
+                {% if messages %}
+                    <ul class="messages">
+                        {% for message in messages %}
+                            <li>{{ message }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+                {% if user.is_authenticated %}
+                    <form class="favorite-form" method="post" action="{% url 'recipes:toggle_favorite' recipe.slug %}">
+                        {% csrf_token %}
+                        <button class="favorite-button {% if is_favorite %}is-active{% endif %}" type="submit">
+                            {% if is_favorite %}Убрать из избранного{% else %}Добавить в избранное{% endif %}
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="favorite-form">
+                        <a class="login-favorite" href="{% url 'login' %}?next={{ request.path }}">Войти и добавить в избранное</a>
+                    </div>
+                {% endif %}
+            </header>
+
+            <div class="content">
+                <section class="panel" data-ingredient-calculator data-base-servings="{{ recipe.servings }}">
+                    <div class="ingredients-head">
+                        <h2>Ингредиенты</h2>
+                        <div class="serving-calculator">
+                            <label class="serving-label" for="serving-count">Порции</label>
+                            <div class="serving-controls">
+                                <button type="button" data-serving-step="-1" aria-label="Уменьшить количество порций">−</button>
+                                <input id="serving-count" type="number" min="1" max="99" step="1" value="{{ recipe.servings }}" inputmode="numeric">
+                                <button type="button" data-serving-step="1" aria-label="Увеличить количество порций">+</button>
+                            </div>
+                            <button class="serving-reset" type="button" data-serving-reset>Сбросить</button>
+                        </div>
+                    </div>
+                    <ul>
+                        {% for ingredient in ingredients %}
+                            <li data-base-ingredient="{{ ingredient }}">{{ ingredient }}</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+
+                <section class="panel">
+                    <h2>Приготовление</h2>
+                    <ol>
+                        {% for step in steps %}
+                            <li>{{ step }}</li>
+                        {% endfor %}
+                    </ol>
+                </section>
+            </div>
+
+            <section class="panel comments-panel" id="comments">
+                <div class="comments-head">
+                    <h2>Комментарии</h2>
+                    <span class="comments-count">{{ comments|length }}</span>
+                </div>
+
+                <form class="comment-form" method="post" action="{% url 'recipes:add_comment' recipe.slug %}">
+                    {% csrf_token %}
+                    {{ comment_form.text.label_tag }}
+                    {{ comment_form.text }}
+                    {{ comment_form.text.errors }}
+                    <button class="comment-submit" type="submit">Оставить комментарий</button>
+                </form>
+
+                {% if comments %}
+                    <ul class="comments-list">
+                        {% for comment in comments %}
+                            <li class="comment-card">
+                                <div class="comment-top">
+                                    <span class="comment-author">{{ comment.display_author }}</span>
+                                    <time class="comment-date" datetime="{{ comment.created_at|date:'c' }}">
+                                        {{ comment.created_at|date:"d.m.Y H:i" }}
+                                    </time>
+                                </div>
+                                <p class="comment-text">{{ comment.text }}</p>
+                                <div class="comment-actions" aria-label="Реакции на комментарий">
+                                    <form class="reaction-form" method="post" action="{% url 'recipes:react_comment' recipe.slug comment.pk 'like' %}">
+                                        {% csrf_token %}
+                                        <button class="reaction-button {% if comment.current_reaction == 'like' %}is-active{% endif %}" type="submit">
+                                            <span class="reaction-icon" aria-hidden="true">♥</span>
+                                            <span>{{ comment.likes_count }}</span>
+                                            <span class="sr-only">Нравится</span>
+                                        </button>
+                                    </form>
+                                    <form class="reaction-form" method="post" action="{% url 'recipes:react_comment' recipe.slug comment.pk 'dislike' %}">
+                                        {% csrf_token %}
+                                        <button class="reaction-button is-dislike {% if comment.current_reaction == 'dislike' %}is-active{% endif %}" type="submit">
+                                            <span class="reaction-icon" aria-hidden="true">👎</span>
+                                            <span>{{ comment.dislikes_count }}</span>
+                                            <span class="sr-only">Не нравится</span>
+                                        </button>
+                                    </form>
+                                    {% if user.is_superuser %}
+                                        <form class="delete-comment-form" method="post" action="{% url 'recipes:delete_comment' recipe.slug comment.pk %}" data-delete-comment-form>
+                                            {% csrf_token %}
+                                            <button class="delete-comment-button" type="button" data-open-delete-confirm>Удалить</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="comments-empty">Комментариев пока нет. Будьте первым, кто поделится впечатлением о рецепте.</p>
+                {% endif %}
+            </section>
+            {% if user.is_superuser %}
+                <div class="delete-confirm" data-delete-confirm hidden>
+                    <div class="delete-confirm-panel" role="dialog" aria-modal="true" aria-labelledby="delete-confirm-title">
+                        <h3 id="delete-confirm-title">Удалить комментарий?</h3>
+                        <p>Это действие нельзя отменить. Комментарий будет удален безвозвратно.</p>
+                        <div class="delete-confirm-actions">
+                            <button class="delete-confirm-cancel" type="button" data-cancel-delete>Отмена</button>
+                            <button class="delete-confirm-submit" type="button" data-confirm-delete>Удалить</button>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </article>
+        </main>
+    </div>
+    <script>
+        const calculator = document.querySelector("[data-ingredient-calculator]");
+
+        if (calculator) {
+            const baseServings = Number(calculator.dataset.baseServings) || 1;
+            const input = calculator.querySelector("#serving-count");
+            const ingredients = [...calculator.querySelectorAll("[data-base-ingredient]")];
+            const resetButton = calculator.querySelector("[data-serving-reset]");
+            const stepButtons = calculator.querySelectorAll("[data-serving-step]");
+            const scalableUnitPattern = /(\d+(?:[.,]\d+)?)(\s*(?:кг|гр|мг|г|мл|л|шт\.?|штук(?:и|а)?|зубчик(?:а|ов)?|ст\.?\s*л\.?|ч\.?\s*л\.?|ложк(?:а|и|ек)|пуч(?:ок|ка)|бан(?:ка|ки)|упаков(?:ка|ки)|яйц(?:о|а)?|ломтик(?:а|ов)?|кус(?:ок|ка|ков)?|щепотк(?:а|и)|стакан(?:а|ов)?|чашк(?:а|и))(?=$|[\s,.;:!?()[\]—-]))/i;
+
+            const formatAmount = (amount) => {
+                const rounded = Math.round(amount * 100) / 100;
+
+                if (Number.isInteger(rounded)) {
+                    return String(rounded);
+                }
+
+                return String(rounded).replace(".", ",").replace(/,?0+$/, "");
+            };
+
+            const scaleIngredient = (text, multiplier) => {
+                return text.replace(scalableUnitPattern, (match, amount, unit) => {
+                    const numericValue = Number(amount.replace(",", "."));
+
+                    if (!Number.isFinite(numericValue)) {
+                        return match;
+                    }
+
+                    return `${formatAmount(numericValue * multiplier)}${unit}`;
+                });
+            };
+
+            const normalizeServings = (value) => {
+                const parsedValue = Number(value);
+
+                if (!Number.isFinite(parsedValue)) {
+                    return baseServings;
+                }
+
+                return Math.min(99, Math.max(1, Math.round(parsedValue)));
+            };
+
+            const updateIngredients = () => {
+                const servings = normalizeServings(input.value);
+                input.value = servings;
+                const multiplier = servings / baseServings;
+
+                ingredients.forEach((item) => {
+                    item.textContent = scaleIngredient(item.dataset.baseIngredient, multiplier);
+                });
+            };
+
+            stepButtons.forEach((button) => {
+                button.addEventListener("click", () => {
+                    input.value = normalizeServings(Number(input.value) + Number(button.dataset.servingStep));
+                    updateIngredients();
+                });
+            });
+
+            input.addEventListener("input", updateIngredients);
+
+            resetButton.addEventListener("click", () => {
+                input.value = baseServings;
+                updateIngredients();
+            });
+        }
+
+        const deleteConfirm = document.querySelector("[data-delete-confirm]");
+
+        if (deleteConfirm) {
+            let pendingDeleteForm = null;
+            const cancelDelete = deleteConfirm.querySelector("[data-cancel-delete]");
+            const confirmDelete = deleteConfirm.querySelector("[data-confirm-delete]");
+
+            const closeDeleteConfirm = () => {
+                deleteConfirm.hidden = true;
+                document.body.classList.remove("has-modal");
+                pendingDeleteForm = null;
+            };
+
+            document.querySelectorAll("[data-open-delete-confirm]").forEach((button) => {
+                button.addEventListener("click", () => {
+                    pendingDeleteForm = button.closest("[data-delete-comment-form]");
+                    deleteConfirm.hidden = false;
+                    document.body.classList.add("has-modal");
+                    cancelDelete.focus();
+                });
+            });
+
+            cancelDelete.addEventListener("click", closeDeleteConfirm);
+
+            confirmDelete.addEventListener("click", () => {
+                if (!pendingDeleteForm) {
+                    closeDeleteConfirm();
+                    return;
+                }
+
+                let confirmationInput = pendingDeleteForm.querySelector("[name='confirm_delete_comment']");
+
+                if (!confirmationInput) {
+                    confirmationInput = document.createElement("input");
+                    confirmationInput.type = "hidden";
+                    confirmationInput.name = "confirm_delete_comment";
+                    pendingDeleteForm.appendChild(confirmationInput);
+                }
+
+                confirmationInput.value = "1";
+                pendingDeleteForm.submit();
+            });
+
+            deleteConfirm.addEventListener("click", (event) => {
+                if (event.target === deleteConfirm) {
+                    closeDeleteConfirm();
+                }
+            });
+
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape" && !deleteConfirm.hidden) {
+                    closeDeleteConfirm();
+                }
+            });
+        }
+    </script>
+</body>
+</html>

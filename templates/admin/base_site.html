@@ -1,0 +1,46 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block dark-mode-vars %}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+{% endblock %}
+
+{% block responsive %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'admin/css/custom_admin.css' %}?v=20260604-6">
+{% endblock %}
+
+{% block branding %}
+<a class="cookbook-admin-brand" href="{% url 'admin:index' %}">
+    <span class="cookbook-admin-mark">КК</span>
+    <span>
+        <strong>Кулинарная книга</strong>
+        <small>админ-панель</small>
+    </span>
+</a>
+{% endblock %}
+
+{% block nav-global %}
+<a class="cookbook-admin-site-link" href="{% url 'recipes:home' %}">На сайт</a>
+{% endblock %}
+
+{% block userlinks %}
+    {% if site_url %}
+        <a href="{{ site_url }}">{% translate 'View site' %}</a>
+    {% endif %}
+    {% if user.is_active and user.is_staff %}
+        {% url 'django-admindocs-docroot' as docsroot %}
+        {% if docsroot %}
+            <a href="{{ docsroot }}">{% translate 'Documentation' %}</a>
+        {% endif %}
+    {% endif %}
+    {% if user.has_usable_password %}
+        <a href="{% url 'admin:password_change' %}">{% translate 'Change password' %}</a>
+    {% endif %}
+    <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+        {% csrf_token %}
+        <button class="cookbook-admin-logout-button" type="submit">{% translate 'Log out' %}</button>
+    </form>
+{% endblock %}

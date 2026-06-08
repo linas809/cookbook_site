@@ -1,0 +1,64 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}{{ recipe.title }}{% endblock %}
+
+{% block content %}
+<article>
+    <h1>{{ recipe.title }}</h1>
+    <p style="color: #666; margin: 1rem 0;">
+        {{ recipe.get_category_display }} • 
+        {{ recipe.get_difficulty_display }} • 
+        ⏱️ {{ recipe.cooking_time }} мин • 
+        🍽️ {{ recipe.servings }} порций • 
+        👁️ {{ recipe.views_count }} просмотров
+    </p>
+    
+    {% if recipe.image %}
+        <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}" style="max-width: 100%; border-radius: 16px; margin: 1rem 0;">
+    {% endif %}
+    
+    <p style="font-size: 1.1rem; margin: 1rem 0;">{{ recipe.description }}</p>
+    
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; margin: 2rem 0;">
+        <div style="background: #f9f0e6; padding: 1.5rem; border-radius: 16px;">
+            <h2>📝 Ингредиенты</h2>
+            <ul style="margin-top: 1rem; list-style: none;">
+                {% for ingredient in ingredients %}
+                    <li style="padding: 0.5rem 0; border-bottom: 1px solid #ddd;">✓ {{ ingredient }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        
+        <div>
+            <h2>👨‍🍳 Приготовление</h2>
+            <ol style="margin-top: 1rem; padding-left: 1.5rem;">
+                {% for step in steps %}
+                    <li style="margin: 1rem 0;">{{ step }}</li>
+                {% endfor %}
+            </ol>
+        </div>
+    </div>
+    
+    <!-- Комментарии -->
+    <div style="margin-top: 3rem;">
+        <h3>💬 Комментарии ({{ comments|length }})</h3>
+        
+        <form method="POST" style="margin: 1rem 0; padding: 1rem; background: #f9f0e6; border-radius: 16px;">
+            {% csrf_token %}
+            <input type="text" name="author_name" placeholder="Ваше имя" required style="width: 100%; padding: 0.5rem; margin-bottom: 0.5rem;">
+            <textarea name="text" rows="3" placeholder="Ваш комментарий..." required style="width: 100%; padding: 0.5rem;"></textarea>
+            <button type="submit" style="margin-top: 0.5rem; padding: 0.5rem 1rem; background: #e67e22; color: white; border: none; border-radius: 8px;">Отправить</button>
+        </form>
+        
+        {% for comment in comments %}
+            <div style="margin: 1rem 0; padding: 1rem; background: white; border-radius: 8px; border-left: 4px solid #e67e22;">
+                <strong>{{ comment.author_name }}</strong>
+                <small style="color: #666;">{{ comment.created_at|date:"d.m.Y H:i" }}</small>
+                <p style="margin-top: 0.5rem;">{{ comment.text }}</p>
+            </div>
+        {% endfor %}
+    </div>
+</article>
+
+<a href="{% url 'recipes:home' %}" style="display: inline-block; margin-top: 2rem; color: #e67e22;">← Назад к рецептам</a>
+{% endblock %}

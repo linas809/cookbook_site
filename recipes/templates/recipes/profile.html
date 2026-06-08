@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль | Кулинарная книга</title>
+    <style>
+        :root {
+            --ink: #2f241f;
+            --muted: #75675d;
+            --cream: #fff8ed;
+            --paper: #fffdf8;
+            --line: #eadfd2;
+            --tomato: #d94f38;
+            --sage: #6d8b74;
+            --herb: #507b46;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 28px 18px 60px;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            color: var(--ink);
+            background: #f7efe5;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .page {
+            width: min(100%, 1040px);
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 28px;
+            padding: 14px 18px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: rgba(255, 253, 248, 0.84);
+            box-shadow: 0 12px 32px rgba(78, 43, 24, 0.08);
+        }
+
+        .brand {
+            font-weight: 900;
+        }
+
+        .nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .nav a,
+        .nav button {
+            min-height: 38px;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--paper);
+            color: var(--muted);
+            cursor: pointer;
+            font: inherit;
+            font-weight: 800;
+        }
+
+        .hero {
+            margin-bottom: 22px;
+            padding: 30px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--paper);
+            box-shadow: 0 18px 50px rgba(47, 36, 31, 0.1);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 40px;
+            line-height: 1.1;
+        }
+
+        .lead {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .recipes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 22px;
+        }
+
+        .recipe-card {
+            display: flex;
+            min-height: 260px;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--paper);
+            box-shadow: 0 14px 38px rgba(78, 43, 24, 0.09);
+            transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(204, 77, 54, 0.36);
+            box-shadow: 0 22px 48px rgba(78, 43, 24, 0.15);
+        }
+
+        .recipe-card-media {
+            display: block;
+            overflow: hidden;
+            aspect-ratio: 16 / 10;
+            margin: -24px -24px 20px;
+            border-radius: 8px 8px 0 0;
+            background: var(--cream);
+        }
+
+        .recipe-card-media img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 220ms ease;
+        }
+
+        .recipe-card:hover .recipe-card-media img {
+            transform: scale(1.035);
+        }
+
+        .recipe-tag {
+            display: inline-flex;
+            width: fit-content;
+            margin-bottom: 18px;
+            padding: 7px 10px;
+            border-radius: 999px;
+            color: var(--herb);
+            background: rgba(80, 123, 70, 0.11);
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .recipe-tag.pending {
+            color: var(--tomato);
+            background: rgba(217, 79, 56, 0.1);
+        }
+
+        .recipe-card h3 {
+            margin: 0 0 12px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.55rem;
+            line-height: 1.18;
+        }
+
+        .recipe-card p,
+        .empty p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        .recipe-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 18px;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .recipe-meta span {
+            padding: 7px 9px;
+            border-radius: 999px;
+            background: rgba(242, 184, 75, 0.16);
+        }
+
+        .recipe-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            width: fit-content;
+            margin-top: 24px;
+            color: var(--tomato);
+            font-weight: 800;
+        }
+
+        .recipe-action::after {
+            content: "→";
+            transition: transform 180ms ease;
+        }
+
+        .recipe-card:hover .recipe-action::after {
+            transform: translateX(4px);
+        }
+
+        .messages {
+            display: grid;
+            gap: 8px;
+            margin: 0 0 18px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .messages li {
+            padding: 10px 12px;
+            border: 1px solid rgba(109, 139, 116, 0.28);
+            border-radius: 8px;
+            color: var(--sage);
+            background: rgba(109, 139, 116, 0.08);
+            font-weight: 800;
+        }
+
+        .section-title {
+            margin: 28px 0 14px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 28px;
+        }
+
+        .empty {
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--paper);
+            box-shadow: 0 14px 38px rgba(78, 43, 24, 0.09);
+            text-align: center;
+        }
+
+        @media (max-width: 620px) {
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .nav,
+            .nav a,
+            .nav form,
+            .nav button {
+                width: 100%;
+            }
+
+            h1 {
+                font-size: 32px;
+            }
+
+            .recipe-card,
+            .empty {
+                padding: 22px;
+            }
+
+            .recipe-card-media {
+                margin: -22px -22px 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <header class="topbar">
+            <a class="brand" href="{% url 'recipes:home' %}">Кулинарная книга</a>
+            <nav class="nav">
+                <a href="{% url 'recipes:home' %}">Главная</a>
+                <a href="{% url 'recipes:categories' %}">Категории</a>
+                <a href="{% url 'recipes:submit_recipe' %}">Добавить рецепт</a>
+                {% if user.is_superuser %}
+                    <a href="/admin/">Админка</a>
+                {% endif %}
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit">Выйти</button>
+                </form>
+            </nav>
+        </header>
+
+        <section class="hero">
+            <h1>{{ user.username }}</h1>
+            <p class="lead">Ваши избранные рецепты собраны здесь.</p>
+        </section>
+
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <h2 class="section-title">Избранное</h2>
+        {% if favorites %}
+            <section class="recipes-grid">
+                {% for favorite in favorites %}
+                    <article class="recipe-card">
+                        <div>
+                            <a class="recipe-card-media" href="{% url 'recipes:recipe_detail' favorite.recipe.slug %}" aria-label="Смотреть рецепт: {{ favorite.recipe.title }}">
+                                <img src="{{ favorite.recipe.card_image_url }}" alt="{{ favorite.recipe.title }}" loading="lazy">
+                            </a>
+                            <h3>{{ favorite.recipe.title }}</h3>
+                            <p>{{ favorite.recipe.description|truncatewords:24 }}</p>
+                            <div class="recipe-meta">
+                                <span>{{ favorite.recipe.category.name }}</span>
+                                <span>{{ favorite.recipe.cooking_time }} мин</span>
+                                <span>{{ favorite.recipe.get_difficulty_display }}</span>
+                            </div>
+                        </div>
+                        <a class="recipe-action" href="{% url 'recipes:recipe_detail' favorite.recipe.slug %}">Смотреть рецепт</a>
+                    </article>
+                {% endfor %}
+            </section>
+        {% else %}
+            <section class="empty">
+                <h2>В избранном пока пусто</h2>
+                <p>Откройте любой рецепт и нажмите “Добавить в избранное”.</p>
+            </section>
+        {% endif %}
+
+        <h2 class="section-title">Мои рецепты</h2>
+        {% if submitted_recipes %}
+            <section class="recipes-grid">
+                {% for recipe in submitted_recipes %}
+                    <article class="recipe-card">
+                        <div>
+                            {% if recipe.is_published %}
+                                <a class="recipe-card-media" href="{% url 'recipes:recipe_detail' recipe.slug %}" aria-label="Смотреть рецепт: {{ recipe.title }}">
+                                    <img src="{{ recipe.card_image_url }}" alt="{{ recipe.title }}" loading="lazy">
+                                </a>
+                            {% else %}
+                                <div class="recipe-card-media" aria-hidden="true">
+                                    <img src="{{ recipe.card_image_url }}" alt="" loading="lazy">
+                                </div>
+                            {% endif %}
+                            {% if recipe.is_published %}
+                                <span class="recipe-tag">Опубликован</span>
+                            {% else %}
+                                <span class="recipe-tag pending">На проверке</span>
+                            {% endif %}
+                            <h3>{{ recipe.title }}</h3>
+                            <p>{{ recipe.description|truncatewords:24 }}</p>
+                            <div class="recipe-meta">
+                                <span>{{ recipe.category.name }}</span>
+                                <span>{{ recipe.cooking_time }} мин</span>
+                                <span>{{ recipe.get_difficulty_display }}</span>
+                            </div>
+                        </div>
+                        {% if recipe.is_published %}
+                            <a class="recipe-action" href="{% url 'recipes:recipe_detail' recipe.slug %}">Смотреть рецепт</a>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </section>
+        {% else %}
+            <section class="empty">
+                <h2>Вы еще не отправляли рецепты</h2>
+                <p>Добавьте рецепт, и он появится здесь со статусом проверки.</p>
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>

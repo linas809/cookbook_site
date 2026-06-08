@@ -1,0 +1,61 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "admin/css/dashboard.css" %}">{% endblock %}
+
+{% block coltype %}colMS{% endblock %}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block nav-sidebar %}{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+</div>
+{% endblock %}
+
+{% block sidebar %}
+<div id="content-related">
+    <section class="module recent-actions-panel" id="recent-actions-module" aria-labelledby="recent-actions-title">
+        <div class="recent-actions-head">
+            <h2 id="recent-actions-title">Последние действия</h2>
+        </div>
+        {% load log %}
+        {% get_admin_log 10 as admin_log for_user user %}
+        {% if not admin_log %}
+            <div class="recent-empty">
+                <strong>Пока пусто</strong>
+                <span>Когда вы добавите или измените рецепт, действие появится здесь.</span>
+            </div>
+        {% else %}
+            <ul class="actionlist recent-actions-list">
+            {% for entry in admin_log %}
+                <li class="recent-action-item {% if entry.is_addition %}is-addition{% endif %}{% if entry.is_change %}is-change{% endif %}{% if entry.is_deletion %}is-deletion{% endif %}">
+                    <span class="recent-action-badge">
+                        {% if entry.is_addition %}Добавлено{% elif entry.is_change %}Изменено{% elif entry.is_deletion %}Удалено{% else %}Действие{% endif %}
+                    </span>
+                    <span class="recent-action-main">
+                        {% if entry.is_deletion or not entry.get_admin_url %}
+                            <strong>{{ entry.object_repr }}</strong>
+                        {% else %}
+                            <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+                        {% endif %}
+                    </span>
+                    <span class="recent-action-meta">
+                        {% if entry.content_type %}
+                            {% filter capfirst %}{{ entry.content_type.name }}{% endfilter %}
+                        {% else %}
+                            Объект
+                        {% endif %}
+                        · {{ entry.action_time|date:"d.m.Y H:i" }}
+                    </span>
+                </li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
